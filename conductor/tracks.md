@@ -4,5 +4,3 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [x] **Track: Implement Core Analyzer MVP**
-  *Link: [./tracks/mvp_core_20260518/](./tracks/mvp_core_20260518/)*
