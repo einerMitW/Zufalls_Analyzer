@@ -231,6 +231,14 @@
         const binaryInput = document.getElementById('binaryInput');
         const charCountDisplay = document.getElementById('charCount');
         const analyzeBtn = document.getElementById('analyzeBtn');
+        const resultsSection = document.getElementById('results');
+        const verdictContainer = document.getElementById('verdictContainer');
+        const explanationDisplay = document.getElementById('explanation');
+        const p00Display = document.getElementById('p00');
+        const p10Display = document.getElementById('p10');
+        const p01Display = document.getElementById('p01');
+        const p11Display = document.getElementById('p11');
+        const longestRunDisplay = document.getElementById('longestRun');
 
         binaryInput.addEventListener('input', (e) => {
             // Filter non-binary characters
@@ -245,6 +253,48 @@
             // Enable/disable analyze button
             analyzeBtn.disabled = length < 10;
         });
+
+        analyzeBtn.addEventListener('click', () => {
+            const s = binaryInput.value;
+            if (s.length < 10) return;
+
+            const markov = calculateMarkov(s);
+            const longestRun = calculateLongestRun(s);
+
+            displayResults(markov, longestRun, s.length);
+        });
+
+        function displayResults(markov, longestRun, length) {
+            resultsSection.style.display = 'block';
+
+            // Update Markov Grid
+            p00Display.textContent = `${markov.p00}%`;
+            p10Display.textContent = `${markov.p10}%`;
+            p01Display.textContent = `${markov.p01}%`;
+            p11Display.textContent = `${markov.p11}%`;
+
+            // Update Run
+            longestRunDisplay.textContent = longestRun;
+
+            // Verdict Heuristic
+            const highAlternation = markov.raw.p01 > 0.65 || markov.raw.p10 > 0.65;
+            const avoidsRuns = length >= 30 && longestRun < 5;
+            
+            let isHuman = highAlternation || avoidsRuns;
+            let verdictText = isHuman ? '👤 Wahrscheinlich Menschlich' : '🤖 Wahrscheinlich Maschine';
+            let badgeClass = isHuman ? 'background-color: #0d9488; color: white;' : 'background-color: #3b82f6; color: white;';
+
+            verdictContainer.innerHTML = `<span class="verdict-badge" style="${badgeClass}">${verdictText}</span>`;
+
+            let reason = '';
+            if (highAlternation) reason = 'Menschen wechseln oft zu häufig zwischen 0 und 1, um "zufällig" zu wirken.';
+            else if (avoidsRuns) reason = 'Bei dieser Länge fehlen statistisch erwartete längere Serien (Runs).';
+            else reason = 'Die Verteilung und Serienlängen entsprechen eher echtem maschinellem Zufall.';
+
+            explanationDisplay.textContent = reason;
+            
+            resultsSection.scrollIntoView({ behavior: 'smooth' });
+        }
 
         function calculateMarkov(s) {
             const counts = {
