@@ -3,57 +3,80 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Zufalls-Analysator</title>
+    <title>Zufalls-Analysator: Cyber-Terminal Edition</title>
     <style>
+        @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=Work+Sans:wght@400;500&display=swap');
+
         :root {
-            --primary: #4f46e5;
-            --success: #3b82f6;
-            --human: #0d9488;
-            --error: #ef4444;
-            --bg: #f8fafc;
-            --card-bg: #ffffff;
-            --text: #1e293b;
+            --primary: #DA291C; /* Ferrari Red */
+            --surface: #1F0F0D;
+            --surface-bright: #303030;
+            --on-surface: #FBDBD6;
+            --text-muted: #B0B0B0;
+            --outline: #5c403b;
+            --bg-grid: #281715;
+            --human: #0074c8; /* Tertiary blue for human */
+            --machine: #DA291C; /* Primary red for machine */
         }
 
         body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background-color: var(--bg);
-            color: var(--text);
+            font-family: 'Manrope', sans-serif;
+            background-color: var(--surface);
+            background-image: 
+                linear-gradient(var(--bg-grid) 1px, transparent 1px),
+                linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
+            background-size: 8px 8px;
+            color: var(--on-surface);
             margin: 0;
+            padding: 4rem 1rem 2rem 1rem; /* HUD-like top spacing */
             display: flex;
             justify-content: center;
             min-height: 100vh;
-            padding: 1rem;
+            box-sizing: border-box;
         }
 
         .container {
-            max-width: 600px;
             width: 100%;
+            max-width: 800px;
+            border-left: 2px solid var(--primary); /* Industrial Cyber-Brutalism accent */
+            padding-left: 1.5rem;
         }
 
         header {
-            text-align: center;
-            margin-bottom: 2rem;
+            text-align: left;
+            margin-bottom: 3rem;
         }
 
         h1 {
-            font-size: 1.875rem;
-            font-weight: 700;
+            font-family: 'Manrope', sans-serif;
+            font-weight: 800;
+            font-size: 24px;
+            text-transform: uppercase;
+            letter-spacing: -0.02em;
             color: var(--primary);
-            margin-bottom: 0.5rem;
+            margin: 0 0 0.5rem 0;
         }
 
         p.description {
-            color: #64748b;
-            font-size: 0.875rem;
+            font-family: 'Work Sans', sans-serif;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+            margin: 0;
         }
 
         .card {
-            background: var(--card-bg);
-            border-radius: 0.75rem;
-            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            background: var(--surface-bright);
+            border: 1px solid var(--primary); /* Structural border */
+            border-radius: 0; /* Sharp and Angular */
             padding: 1.5rem;
             margin-bottom: 1.5rem;
+            transition: brightness 0.2s;
+        }
+
+        .card:hover {
+            filter: brightness(1.1);
         }
 
         .input-group {
@@ -63,20 +86,31 @@
         }
 
         label {
-            font-weight: 600;
-            font-size: 0.875rem;
+            font-family: 'Work Sans', sans-serif;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+            font-weight: 500;
         }
 
         textarea {
             width: 100%;
             min-height: 100px;
             padding: 0.75rem;
-            border: 1px solid #e2e8f0;
-            border-radius: 0.5rem;
-            font-family: monospace;
-            font-size: 1rem;
+            background: #121212; /* Depth Level 1 */
+            border: 1px solid var(--outline);
+            border-radius: 0;
+            font-family: 'Work Sans', monospace;
+            font-size: 14px;
+            color: var(--on-surface);
             resize: vertical;
             box-sizing: border-box;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
         }
 
         .stats-row {
@@ -84,8 +118,11 @@
             justify-content: space-between;
             align-items: center;
             margin-top: 0.5rem;
-            font-size: 0.75rem;
-            color: #64748b;
+            font-family: 'Work Sans', sans-serif;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
         }
 
         .button-group {
@@ -97,30 +134,43 @@
 
         button {
             padding: 0.75rem 1rem;
-            border-radius: 0.5rem;
+            border-radius: 0;
+            font-family: 'Work Sans', sans-serif;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
             font-weight: 600;
             cursor: pointer;
             transition: all 0.2s;
-            border: none;
+            border: 1px solid transparent;
         }
 
         .btn-primary {
-            background-color: var(--primary);
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--primary);
             color: white;
         }
 
         .btn-primary:disabled {
-            background-color: #94a3b8;
+            border-color: var(--outline);
+            color: var(--text-muted);
             cursor: not-allowed;
         }
 
         .btn-secondary {
-            background-color: #e2e8f0;
-            color: var(--text);
+            background: transparent;
+            border: 1px solid #666666;
+            color: #666666;
         }
 
         .btn-secondary:hover {
-            background-color: #cbd5e1;
+            border-color: var(--primary);
+            color: var(--primary);
         }
 
         .results-section {
@@ -129,33 +179,40 @@
         }
 
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
+            from { opacity: 0; filter: blur(2px); }
+            to { opacity: 1; filter: blur(0); }
         }
 
         .verdict-badge {
             display: inline-block;
             padding: 0.5rem 1.25rem;
-            border-radius: 9999px;
+            border-radius: 0;
+            font-family: 'Work Sans', sans-serif;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
             font-weight: 700;
             margin-bottom: 1.25rem;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border: 1px solid currentColor;
         }
 
         .explanation-box {
-            background: #f8fafc;
+            background: #121212;
             border-left: 4px solid var(--primary);
             padding: 1rem;
-            border-radius: 0 0.5rem 0.5rem 0;
-            font-size: 0.875rem;
+            border-radius: 0;
+            font-family: 'Work Sans', sans-serif;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
             line-height: 1.5;
-            color: #475569;
+            color: var(--text-muted);
             margin-bottom: 1.5rem;
         }
 
         .viz-container {
             margin-top: 2rem;
-            border-top: 1px solid #e2e8f0;
+            border-top: 1px solid var(--outline);
             padding-top: 1.5rem;
         }
 
@@ -167,22 +224,25 @@
         }
 
         .viz-box {
-            background: #fcfcfc;
-            border: 1px solid #f1f5f9;
-            border-radius: 0.5rem;
-            padding: 1rem;
+            background: #121212;
+            border: 1px solid var(--outline);
+            border-radius: 0;
+            padding: 1.25rem;
             display: flex;
             flex-direction: column;
             align-items: center;
+            justify-content: center;
+            min-height: 180px;
         }
 
         .viz-title {
-            font-size: 0.75rem;
-            font-weight: 600;
-            color: #64748b;
+            font-family: 'Work Sans', sans-serif;
+            font-size: 10px;
+            font-weight: 500;
+            color: var(--text-muted);
             margin-bottom: 1rem;
             text-transform: uppercase;
-            letter-spacing: 0.05em;
+            letter-spacing: 0.1em;
         }
 
         svg {
@@ -191,33 +251,30 @@
         }
 
         .node {
-            fill: white;
+            fill: #121212;
             stroke: var(--primary);
-            stroke-width: 2;
+            stroke-width: 1;
         }
 
         .node-text {
-            font-weight: bold;
+            font-weight: 800;
             font-size: 14px;
-            fill: var(--text);
+            fill: var(--on-surface);
+            font-family: 'Manrope', sans-serif;
         }
 
         .arrow {
-            stroke: #94a3b8;
-            stroke-width: 2;
+            stroke: var(--outline);
+            stroke-width: 1;
             fill: none;
             marker-end: url(#arrowhead);
         }
 
         .arrow-label {
-            font-size: 10px;
-            fill: #64748b;
-        }
-
-        @media (max-width: 600px) {
-            .viz-grid {
-                grid-template-columns: 1fr;
-            }
+            font-family: 'Work Sans', sans-serif;
+            font-size: 9px;
+            fill: var(--text-muted);
+            text-transform: uppercase;
         }
 
         .grid-2x2 {
@@ -228,22 +285,33 @@
         }
 
         .grid-cell {
-            background: #f1f5f9;
+            background: #190a08;
             padding: 1rem;
-            border-radius: 0.5rem;
+            border-radius: 0;
             text-align: center;
+            border: 1px solid var(--outline);
         }
 
         .cell-label {
             display: block;
-            font-size: 0.75rem;
-            color: #64748b;
+            font-family: 'Work Sans', sans-serif;
+            font-size: 10px;
+            color: var(--text-muted);
             margin-bottom: 0.25rem;
+            text-transform: uppercase;
         }
 
         .cell-value {
+            font-family: 'Manrope', sans-serif;
             font-size: 1.25rem;
-            font-weight: 700;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        @media (max-width: 600px) {
+            .viz-grid {
+                grid-template-columns: 1fr;
+            }
         }
 
         @media (max-width: 480px) {
@@ -257,23 +325,23 @@
     <div class="container">
         <header>
             <h1>Zufalls-Analysator</h1>
-            <p class="description">Mensch vs. Maschine: Wie zufällig ist dein Denken?</p>
+            <p class="description">Cyber-Terminal // Mensch vs. Maschine</p>
         </header>
 
         <main>
             <div class="card">
                 <div class="input-group">
-                    <label for="binaryInput">Binärstring (0 und 1)</label>
-                    <textarea id="binaryInput" placeholder="Z.B. 10110010..."></textarea>
+                    <label for="binaryInput">Binär-Eingabe (0/1)</label>
+                    <textarea id="binaryInput" placeholder="System bereit für Datenstrom..."></textarea>
                     <div class="stats-row">
-                        <span id="charCount">0 Zeichen</span>
-                        <span>Empfohlen: ~40 Zeichen (Min: 10)</span>
+                        <span id="charCount">0 Bits</span>
+                        <span>Empfehlung: 40+ Bits (Min: 10)</span>
                     </div>
                 </div>
 
                 <div class="button-group">
-                    <button id="analyzeBtn" class="btn-primary" disabled>Analysieren</button>
-                    <button id="generateBtn" class="btn-secondary">Echten Zufall generieren</button>
+                    <button id="analyzeBtn" class="btn-primary" disabled>Start Analyse</button>
+                    <button id="generateBtn" class="btn-secondary">Zufall Generieren</button>
                 </div>
             </div>
 
@@ -283,7 +351,7 @@
                 
                 <div class="viz-grid">
                     <div class="viz-box">
-                        <span class="viz-title">Markov-Matrix (%)</span>
+                        <span class="viz-title">Markov-Matrix (Wahrscheinlichkeit)</span>
                         <div class="grid-2x2" style="width: 100%; margin-top: 0;">
                             <div class="grid-cell">
                                 <span class="cell-label">P(0|0)</span>
@@ -305,57 +373,49 @@
                     </div>
                     
                     <div class="viz-box">
-                        <span class="viz-title">Serien-Längen (Runs)</span>
+                        <span class="viz-title">Sequenz-Analyse</span>
                         <div class="grid-cell" style="width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; margin-top: 0;">
-                            <span class="cell-label">Längster Run</span>
+                            <span class="cell-label">Max. Serienlänge (Run)</span>
                             <span id="longestRun" class="cell-value" style="font-size: 2.5rem;">-</span>
                         </div>
                     </div>
                 </div>
 
-                <!-- Visualisierungen -->
                 <div class="viz-container">
-                    <label>Grafische Auswertung</label>
+                    <label>Strukturelle Visualisierung</label>
                     <div class="viz-grid">
                         <div class="viz-box">
-                            <span class="viz-title">Zustandsübergänge (Markov)</span>
+                            <span class="viz-title">Zustandsmodell</span>
                             <div id="stateDiagramContainer">
                                 <svg width="240" height="120" id="stateDiagram">
                                     <defs>
                                         <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-                                            <polygon points="0 0, 10 3.5, 0 7" fill="#94a3b8" />
+                                            <polygon points="0 0, 10 3.5, 0 7" fill="#5c403b" />
                                         </marker>
                                     </defs>
-                                    <!-- Nodes -->
                                     <circle cx="60" cy="60" r="25" class="node" id="node0" />
                                     <text x="60" y="65" text-anchor="middle" class="node-text">0</text>
                                     
                                     <circle cx="180" cy="60" r="25" class="node" id="node1" />
                                     <text x="180" y="65" text-anchor="middle" class="node-text">1</text>
 
-                                    <!-- Arrows (Initially hidden or generic) -->
-                                    <!-- 0 -> 1 -->
                                     <path d="M 85 50 Q 120 30 155 50" class="arrow" id="arrow01" />
                                     <text x="120" y="35" text-anchor="middle" class="arrow-label" id="label01"></text>
 
-                                    <!-- 1 -> 0 -->
                                     <path d="M 155 70 Q 120 90 85 70" class="arrow" id="arrow10" />
                                     <text x="120" y="95" text-anchor="middle" class="arrow-label" id="label10"></text>
 
-                                    <!-- 0 -> 0 (Loop) -->
                                     <path d="M 45 40 Q 15 10 45 80" class="arrow" id="arrow00" />
                                     <text x="15" y="30" text-anchor="middle" class="arrow-label" id="label00"></text>
 
-                                    <!-- 1 -> 1 (Loop) -->
                                     <path d="M 195 40 Q 225 10 195 80" class="arrow" id="arrow11" />
                                     <text x="225" y="30" text-anchor="middle" class="arrow-label" id="label11"></text>
                                 </svg>
                             </div>
                         </div>
                         <div class="viz-box">
-                            <span class="viz-title">Verteilung der Übergänge</span>
+                            <span class="viz-title">Pegel-Analyse (Tank-Metapher)</span>
                             <div id="barChartContainer" style="width: 100%; height: 120px; display: flex; align-items: flex-end; justify-content: space-around; padding-bottom: 20px;">
-                                <!-- Bars will be injected here -->
                             </div>
                         </div>
                     </div>
@@ -376,86 +436,67 @@
         const p01Display = document.getElementById('p01');
         const p11Display = document.getElementById('p11');
         const longestRunDisplay = document.getElementById('longestRun');
-
         const generateBtn = document.getElementById('generateBtn');
 
         binaryInput.addEventListener('input', (e) => {
-            // Filter non-binary characters
             const filteredValue = e.target.value.replace(/[^01]/g, '');
             if (e.target.value !== filteredValue) {
                 e.target.value = filteredValue;
             }
-
             const length = filteredValue.length;
-            charCountDisplay.textContent = `${length} Zeichen`;
-
-            // Enable/disable analyze button
+            charCountDisplay.textContent = `${length} Bits`;
             analyzeBtn.disabled = length < 10;
         });
 
         generateBtn.addEventListener('click', () => {
-            const bytes = new Uint8Array(5); // 5 bytes = 40 bits
+            const bytes = new Uint8Array(5);
             window.crypto.getRandomValues(bytes);
-            
             let binaryString = '';
             bytes.forEach(b => {
                 binaryString += b.toString(2).padStart(8, '0');
             });
-
             binaryInput.value = binaryString;
-            charCountDisplay.textContent = `${binaryString.length} Zeichen`;
+            charCountDisplay.textContent = `${binaryString.length} Bits`;
             analyzeBtn.disabled = false;
-            
-            // Trigger analysis directly
             analyzeBtn.click();
         });
 
         analyzeBtn.addEventListener('click', () => {
             const s = binaryInput.value;
             if (s.length < 10) return;
-
             const markov = calculateMarkov(s);
             const longestRun = calculateLongestRun(s);
-
             displayResults(markov, longestRun, s.length);
         });
 
         function displayResults(markov, longestRun, length) {
             resultsSection.style.display = 'block';
-
-            // Update Markov Grid
             p00Display.textContent = `${markov.p00}%`;
             p10Display.textContent = `${markov.p10}%`;
             p01Display.textContent = `${markov.p01}%`;
             p11Display.textContent = `${markov.p11}%`;
-
-            // Update Run
             longestRunDisplay.textContent = longestRun;
 
-            // Verdict Heuristic
             const highAlternation = markov.raw.p01 > 0.65 || markov.raw.p10 > 0.65;
             const avoidsRuns = length >= 30 && longestRun < 5;
             
             let isHuman = highAlternation || avoidsRuns;
-            let verdictText = isHuman ? '👤 Wahrscheinlich Menschlich' : '🤖 Wahrscheinlich Maschine';
-            let badgeClass = isHuman ? 'background-color: #0d9488; color: white;' : 'background-color: #3b82f6; color: white;';
+            let verdictText = isHuman ? 'Status: Menschliche Signatur Erkannt' : 'Status: Maschineller Zufall Bestätigt';
+            let color = isHuman ? 'var(--human)' : 'var(--machine)';
 
-            verdictContainer.innerHTML = `<span class="verdict-badge" style="${badgeClass}">${verdictText}</span>`;
+            verdictContainer.innerHTML = `<span class="verdict-badge" style="color: ${color}">${verdictText}</span>`;
 
             let reason = '';
-            if (highAlternation) reason = 'Menschen wechseln oft zu häufig zwischen 0 und 1, um "zufällig" zu wirken.';
-            else if (avoidsRuns) reason = 'Bei dieser Länge fehlen statistisch erwartete längere Serien (Runs).';
-            else reason = 'Die Verteilung und Serienlängen entsprechen eher echtem maschinellem Zufall.';
+            if (highAlternation) reason = 'ANOMALIE: ÜBERMÄSSIGE ALTERNIERUNG FESTGESTELLT. MENSCHLICHE MUSTERERZEUGUNG VERMUTET.';
+            else if (avoidsRuns) reason = 'ANOMALIE: UNNATÜRLICHE VERMEIDUNG VON SERIEN (RUNS). STATISTISCHE DISKREPANZ ZU ECHTEM ZUFALL.';
+            else reason = 'KEINE AUFFÄLLIGKEITEN. DIE DATENSTRUKTUR ENTSPRICHT DER STOCHASTISCHEN ERWARTUNG FÜR MASCHINELLEN ZUFALL.';
 
             explanationDisplay.textContent = reason;
-            
             updateVisualizations(markov);
-
             resultsSection.scrollIntoView({ behavior: 'smooth' });
         }
 
         function updateVisualizations(markov) {
-            // 1. State Diagram
             const paths = {
                 '00': { path: 'arrow00', label: 'label00' },
                 '01': { path: 'arrow01', label: 'label01' },
@@ -467,17 +508,14 @@
                 const prob = parseFloat(markov['p' + key]);
                 const pathEl = document.getElementById(ids.path);
                 const labelEl = document.getElementById(ids.label);
-
                 labelEl.textContent = prob > 0 ? prob + '%' : '';
-                // Dynamic stroke width (min 1, max 5)
-                pathEl.style.strokeWidth = Math.max(1, (prob / 100) * 5);
+                pathEl.style.strokeWidth = Math.max(1, (prob / 100) * 3);
+                pathEl.style.stroke = prob > 50 ? 'var(--primary)' : 'var(--outline)';
                 pathEl.style.opacity = prob > 0 ? 1 : 0.2;
             }
 
-            // 2. Bar Chart
             const barChartContainer = document.getElementById('barChartContainer');
-            barChartContainer.innerHTML = ''; // Clear
-
+            barChartContainer.innerHTML = '';
             const data = [
                 { label: '00', value: markov.p00 },
                 { label: '01', value: markov.p01 },
@@ -487,47 +525,40 @@
 
             data.forEach(item => {
                 const wrapper = document.createElement('div');
-                wrapper.style.cssText = 'display: flex; flex-direction: column; align-items: center; width: 40px;';
-
-                const bar = document.createElement('div');
-                const height = Math.max(2, (parseFloat(item.value) || 0)); // scale 1:1 for 100px height approx
-                bar.style.cssText = `
-                    width: 20px; 
-                    height: ${height}px; 
-                    background: var(--primary); 
-                    border-radius: 4px 4px 0 0;
+                wrapper.style.cssText = 'display: flex; flex-direction: column; align-items: center; width: 50px;';
+                const tank = document.createElement('div');
+                tank.style.cssText = 'width: 24px; height: 100px; background: #190a08; border: 1px solid var(--outline); position: relative;';
+                const fill = document.createElement('div');
+                const height = parseFloat(item.value) || 0;
+                fill.style.cssText = `
+                    position: absolute; bottom: 0; width: 100%; 
+                    height: ${height}%; background: var(--surface-bright); 
+                    border-top: 2px solid var(--primary);
                     transition: height 0.5s ease-out;
                 `;
-
                 const label = document.createElement('span');
                 label.textContent = item.label;
-                label.style.cssText = 'font-size: 10px; color: #64748b; margin-top: 4px;';
-
+                label.style.cssText = 'font-family: Work Sans; font-size: 10px; color: var(--text-muted); margin-top: 8px; text-transform: uppercase;';
                 const val = document.createElement('span');
-                val.textContent = parseFloat(item.value) > 0 ? item.value + '%' : '0%';
-                val.style.cssText = 'font-size: 8px; color: #94a3b8;';
+                val.textContent = item.value + '%';
+                val.style.cssText = 'font-family: Work Sans; font-size: 8px; color: var(--primary); margin-bottom: 4px;';
 
+                tank.appendChild(fill);
                 wrapper.appendChild(val);
-                wrapper.appendChild(bar);
+                wrapper.appendChild(tank);
                 wrapper.appendChild(label);
                 barChartContainer.appendChild(wrapper);
             });
         }
 
         function calculateMarkov(s) {
-            const counts = {
-                '00': 0, '01': 0,
-                '10': 0, '11': 0
-            };
-
+            const counts = { '00': 0, '01': 0, '10': 0, '11': 0 };
             for (let i = 0; i < s.length - 1; i++) {
                 const pair = s[i] + s[i+1];
                 counts[pair]++;
             }
-
             const totalFrom0 = counts['00'] + counts['01'];
             const totalFrom1 = counts['10'] + counts['11'];
-
             return {
                 p00: totalFrom0 > 0 ? (counts['00'] / totalFrom0 * 100).toFixed(1) : '0.0',
                 p01: totalFrom0 > 0 ? (counts['01'] / totalFrom0 * 100).toFixed(1) : '0.0',
@@ -539,16 +570,10 @@
 
         function calculateLongestRun(s) {
             if (s.length === 0) return 0;
-            let maxRun = 1;
-            let currentRun = 1;
-
+            let maxRun = 1, currentRun = 1;
             for (let i = 1; i < s.length; i++) {
-                if (s[i] === s[i - 1]) {
-                    currentRun++;
-                } else {
-                    maxRun = Math.max(maxRun, currentRun);
-                    currentRun = 1;
-                }
+                if (s[i] === s[i - 1]) currentRun++;
+                else { maxRun = Math.max(maxRun, currentRun); currentRun = 1; }
             }
             return Math.max(maxRun, currentRun);
         }
