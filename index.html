@@ -240,6 +240,8 @@
         const p11Display = document.getElementById('p11');
         const longestRunDisplay = document.getElementById('longestRun');
 
+        const generateBtn = document.getElementById('generateBtn');
+
         binaryInput.addEventListener('input', (e) => {
             // Filter non-binary characters
             const filteredValue = e.target.value.replace(/[^01]/g, '');
@@ -252,6 +254,23 @@
 
             // Enable/disable analyze button
             analyzeBtn.disabled = length < 10;
+        });
+
+        generateBtn.addEventListener('click', () => {
+            const bytes = new Uint8Array(5); // 5 bytes = 40 bits
+            window.crypto.getRandomValues(bytes);
+            
+            let binaryString = '';
+            bytes.forEach(b => {
+                binaryString += b.toString(2).padStart(8, '0');
+            });
+
+            binaryInput.value = binaryString;
+            charCountDisplay.textContent = `${binaryString.length} Zeichen`;
+            analyzeBtn.disabled = false;
+            
+            // Trigger analysis directly
+            analyzeBtn.click();
         });
 
         analyzeBtn.addEventListener('click', () => {
