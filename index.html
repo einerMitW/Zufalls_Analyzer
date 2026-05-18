@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zufalls-Analysator</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --success: #3b82f6;
+            --human: #0d9488;
+            --error: #ef4444;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        .container {
+            max-width: 600px;
+            width: 100%;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            font-size: 1.875rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        p.description {
+            color: #64748b;
+            font-size: 0.875rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        label {
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 100px;
+            padding: 0.75rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.5rem;
+            font-family: monospace;
+            font-size: 1rem;
+            resize: vertical;
+            box-sizing: border-box;
+        }
+
+        .stats-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 0.5rem;
+            font-size: 0.75rem;
+            color: #64748b;
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        button {
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:disabled {
+            background-color: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background-color: #e2e8f0;
+            color: var(--text);
+        }
+
+        .btn-secondary:hover {
+            background-color: #cbd5e1;
+        }
+
+        .results-section {
+            display: none;
+        }
+
+        .verdict-badge {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .grid-2x2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .grid-cell {
+            background: #f1f5f9;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            text-align: center;
+        }
+
+        .cell-label {
+            display: block;
+            font-size: 0.75rem;
+            color: #64748b;
+            margin-bottom: 0.25rem;
+        }
+
+        .cell-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        @media (max-width: 480px) {
+            .button-group {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Zufalls-Analysator</h1>
+            <p class="description">Mensch vs. Maschine: Wie zufällig ist dein Denken?</p>
+        </header>
+
+        <main>
+            <div class="card">
+                <div class="input-group">
+                    <label for="binaryInput">Binärstring (0 und 1)</label>
+                    <textarea id="binaryInput" placeholder="Z.B. 10110010..."></textarea>
+                    <div class="stats-row">
+                        <span id="charCount">0 Zeichen</span>
+                        <span>Empfohlen: ~40 Zeichen (Min: 10)</span>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button id="analyzeBtn" class="btn-primary" disabled>Analysieren</button>
+                    <button id="generateBtn" class="btn-secondary">Echten Zufall generieren</button>
+                </div>
+            </div>
+
+            <div id="results" class="card results-section">
+                <div id="verdictContainer"></div>
+                <div id="explanation" style="font-size: 0.875rem; color: #64748b; margin-bottom: 1.5rem;"></div>
+                
+                <label>Markov-Übergangswahrscheinlichkeiten</label>
+                <div class="grid-2x2">
+                    <div class="grid-cell">
+                        <span class="cell-label">P(0|0)</span>
+                        <span id="p00" class="cell-value">-</span>
+                    </div>
+                    <div class="grid-cell">
+                        <span class="cell-label">P(1|0)</span>
+                        <span id="p10" class="cell-value">-</span>
+                    </div>
+                    <div class="grid-cell">
+                        <span class="cell-label">P(0|1)</span>
+                        <span id="p01" class="cell-value">-</span>
+                    </div>
+                    <div class="grid-cell">
+                        <span class="cell-label">P(1|1)</span>
+                        <span id="p11" class="cell-value">-</span>
+                    </div>
+                </div>
+
+                <div style="margin-top: 1.5rem;">
+                    <label>Serien-Analyse</label>
+                    <div class="grid-cell" style="margin-top: 0.5rem;">
+                        <span class="cell-label">Längster Run</span>
+                        <span id="longestRun" class="cell-value">-</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Initial setup for empty script block
+    </script>
+</body>
+</html>
