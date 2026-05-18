@@ -245,6 +245,29 @@
             // Enable/disable analyze button
             analyzeBtn.disabled = length < 10;
         });
+
+        function calculateMarkov(s) {
+            const counts = {
+                '00': 0, '01': 0,
+                '10': 0, '11': 0
+            };
+
+            for (let i = 0; i < s.length - 1; i++) {
+                const pair = s[i] + s[i+1];
+                counts[pair]++;
+            }
+
+            const totalFrom0 = counts['00'] + counts['01'];
+            const totalFrom1 = counts['10'] + counts['11'];
+
+            return {
+                p00: totalFrom0 > 0 ? (counts['00'] / totalFrom0 * 100).toFixed(1) : '0.0',
+                p01: totalFrom0 > 0 ? (counts['01'] / totalFrom0 * 100).toFixed(1) : '0.0',
+                p10: totalFrom1 > 0 ? (counts['10'] / totalFrom1 * 100).toFixed(1) : '0.0',
+                p11: totalFrom1 > 0 ? (counts['11'] / totalFrom1 * 100).toFixed(1) : '0.0',
+                raw: { p01: totalFrom0 > 0 ? counts['01'] / totalFrom0 : 0, p10: totalFrom1 > 0 ? counts['10'] / totalFrom1 : 0 }
+            };
+        }
     </script>
 </body>
 </html>
