@@ -268,6 +268,22 @@
                 raw: { p01: totalFrom0 > 0 ? counts['01'] / totalFrom0 : 0, p10: totalFrom1 > 0 ? counts['10'] / totalFrom1 : 0 }
             };
         }
+
+        function calculateLongestRun(s) {
+            if (s.length === 0) return 0;
+            let maxRun = 1;
+            let currentRun = 1;
+
+            for (let i = 1; i < s.length; i++) {
+                if (s[i] === s[i - 1]) {
+                    currentRun++;
+                } else {
+                    maxRun = Math.max(maxRun, currentRun);
+                    currentRun = 1;
+                }
+            }
+            return Math.max(maxRun, currentRun);
+        }
     </script>
 </body>
 </html>
