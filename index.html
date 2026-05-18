@@ -153,6 +153,73 @@
             margin-bottom: 1.5rem;
         }
 
+        .viz-container {
+            margin-top: 2rem;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 1.5rem;
+        }
+
+        .viz-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .viz-box {
+            background: #fcfcfc;
+            border: 1px solid #f1f5f9;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .viz-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #64748b;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        svg {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .node {
+            fill: white;
+            stroke: var(--primary);
+            stroke-width: 2;
+        }
+
+        .node-text {
+            font-weight: bold;
+            font-size: 14px;
+            fill: var(--text);
+        }
+
+        .arrow {
+            stroke: #94a3b8;
+            stroke-width: 2;
+            fill: none;
+            marker-end: url(#arrowhead);
+        }
+
+        .arrow-label {
+            font-size: 10px;
+            fill: #64748b;
+        }
+
+        @media (max-width: 600px) {
+            .viz-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
         .grid-2x2 {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -239,6 +306,54 @@
                     <div class="grid-cell" style="margin-top: 0.5rem;">
                         <span class="cell-label">Längster Run</span>
                         <span id="longestRun" class="cell-value">-</span>
+                    </div>
+                </div>
+
+                <!-- Visualisierungen -->
+                <div class="viz-container">
+                    <label>Grafische Auswertung</label>
+                    <div class="viz-grid">
+                        <div class="viz-box">
+                            <span class="viz-title">Zustandsübergänge (Markov)</span>
+                            <div id="stateDiagramContainer">
+                                <svg width="240" height="120" id="stateDiagram">
+                                    <defs>
+                                        <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                                            <polygon points="0 0, 10 3.5, 0 7" fill="#94a3b8" />
+                                        </marker>
+                                    </defs>
+                                    <!-- Nodes -->
+                                    <circle cx="60" cy="60" r="25" class="node" id="node0" />
+                                    <text x="60" y="65" text-anchor="middle" class="node-text">0</text>
+                                    
+                                    <circle cx="180" cy="60" r="25" class="node" id="node1" />
+                                    <text x="180" y="65" text-anchor="middle" class="node-text">1</text>
+
+                                    <!-- Arrows (Initially hidden or generic) -->
+                                    <!-- 0 -> 1 -->
+                                    <path d="M 85 50 Q 120 30 155 50" class="arrow" id="arrow01" />
+                                    <text x="120" y="35" text-anchor="middle" class="arrow-label" id="label01"></text>
+
+                                    <!-- 1 -> 0 -->
+                                    <path d="M 155 70 Q 120 90 85 70" class="arrow" id="arrow10" />
+                                    <text x="120" y="95" text-anchor="middle" class="arrow-label" id="label10"></text>
+
+                                    <!-- 0 -> 0 (Loop) -->
+                                    <path d="M 45 40 Q 15 10 45 80" class="arrow" id="arrow00" />
+                                    <text x="15" y="30" text-anchor="middle" class="arrow-label" id="label00"></text>
+
+                                    <!-- 1 -> 1 (Loop) -->
+                                    <path d="M 195 40 Q 225 10 195 80" class="arrow" id="arrow11" />
+                                    <text x="225" y="30" text-anchor="middle" class="arrow-label" id="label11"></text>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="viz-box">
+                            <span class="viz-title">Verteilung der Übergänge</span>
+                            <div id="barChartContainer" style="width: 100%; height: 120px; display: flex; align-items: flex-end; justify-content: space-around; padding-bottom: 20px;">
+                                <!-- Bars will be injected here -->
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -330,7 +445,69 @@
 
             explanationDisplay.textContent = reason;
             
+            updateVisualizations(markov);
+
             resultsSection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function updateVisualizations(markov) {
+            // 1. State Diagram
+            const paths = {
+                '00': { path: 'arrow00', label: 'label00' },
+                '01': { path: 'arrow01', label: 'label01' },
+                '10': { path: 'arrow10', label: 'label10' },
+                '11': { path: 'arrow11', label: 'label11' }
+            };
+
+            for (const [key, ids] of Object.entries(paths)) {
+                const prob = parseFloat(markov['p' + key]);
+                const pathEl = document.getElementById(ids.path);
+                const labelEl = document.getElementById(ids.label);
+
+                labelEl.textContent = prob > 0 ? prob + '%' : '';
+                // Dynamic stroke width (min 1, max 5)
+                pathEl.style.strokeWidth = Math.max(1, (prob / 100) * 5);
+                pathEl.style.opacity = prob > 0 ? 1 : 0.2;
+            }
+
+            // 2. Bar Chart
+            const barChartContainer = document.getElementById('barChartContainer');
+            barChartContainer.innerHTML = ''; // Clear
+
+            const data = [
+                { label: '00', value: markov.p00 },
+                { label: '01', value: markov.p01 },
+                { label: '10', value: markov.p10 },
+                { label: '11', value: markov.p11 }
+            ];
+
+            data.forEach(item => {
+                const wrapper = document.createElement('div');
+                wrapper.style.cssText = 'display: flex; flex-direction: column; align-items: center; width: 40px;';
+
+                const bar = document.createElement('div');
+                const height = Math.max(2, (parseFloat(item.value) || 0)); // scale 1:1 for 100px height approx
+                bar.style.cssText = `
+                    width: 20px; 
+                    height: ${height}px; 
+                    background: var(--primary); 
+                    border-radius: 4px 4px 0 0;
+                    transition: height 0.5s ease-out;
+                `;
+
+                const label = document.createElement('span');
+                label.textContent = item.label;
+                label.style.cssText = 'font-size: 10px; color: #64748b; margin-top: 4px;';
+
+                const val = document.createElement('span');
+                val.textContent = parseFloat(item.value) > 0 ? item.value + '%' : '0%';
+                val.style.cssText = 'font-size: 8px; color: #94a3b8;';
+
+                wrapper.appendChild(val);
+                wrapper.appendChild(bar);
+                wrapper.appendChild(label);
+                barChartContainer.appendChild(wrapper);
+            });
         }
 
         function calculateMarkov(s) {
